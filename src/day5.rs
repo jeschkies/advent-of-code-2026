@@ -86,11 +86,39 @@ fn sum_reachable(buttons: &[Button]) -> u64 {
     reachable.iter().sum()
 }
 
+/// Largest value the screen can show (four digits).
+const MAX_DISPLAY: u64 = 9999;
+
+/// Part 2: sum of every distinct number the display can ever show, with any
+/// number of presses. A press whose result exceeds MAX_DISPLAY does nothing.
+fn sum_reachable_all(buttons: &[Button]) -> u64 {
+    let mut reachable: HashSet<u64> = HashSet::from([0]);
+    let mut frontier: HashSet<u64> = HashSet::from([0]);
+
+    while !frontier.is_empty() {
+        let mut next = HashSet::new();
+        for &display in &frontier {
+            for button in buttons {
+                if let v = press(button, display)
+                    && v <= MAX_DISPLAY
+                    && reachable.insert(v)
+                {
+                    next.insert(v);
+                }
+            }
+        }
+        frontier = next;
+    }
+
+    reachable.iter().sum()
+}
+
 pub fn run() -> io::Result<()> {
     let input = fs::read_to_string("day5.txt")?;
     let buttons = parse_buttons(&input);
 
-    println!("Results: {}", sum_reachable(&buttons));
+    println!("Part 1: {}", sum_reachable(&buttons));
+    println!("Part 2: {}", sum_reachable_all(&buttons));
 
     Ok(())
 }
@@ -103,5 +131,11 @@ mod tests {
     fn example() {
         let buttons = parse_buttons("[9] [*9] [/2] [1->9] [oct] [bksp]");
         assert_eq!(sum_reachable(&buttons), 4268);
+    }
+
+    #[test]
+    fn example_part2() {
+        let buttons = parse_buttons("[9] [*9] [/2] [1->9] [oct] [bksp]");
+        assert_eq!(sum_reachable_all(&buttons), 35332647);
     }
 }
